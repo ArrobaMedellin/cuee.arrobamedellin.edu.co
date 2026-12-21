@@ -1,4 +1,9 @@
 import {
+	FORM_CLOSED_CODE,
+	FormAvailability,
+	notifyFormClosed,
+} from './form-availability'
+import {
 	CreateApplicantDto,
 	CreateSurveyDto,
 	UpdateApplicantDto,
@@ -24,7 +29,8 @@ async function readErrorMessage(response: Response): Promise<string> {
 	const text = await response.text()
 	if (!text?.trim()) return `HTTP error! status: ${response.status}`
 	try {
-		const data = JSON.parse(text) as { message?: string }
+		const data = JSON.parse(text) as { message?: string; code?: string }
+		if (data.code === FORM_CLOSED_CODE) notifyFormClosed()
 		return data.message || `HTTP error! status: ${response.status}`
 	} catch {
 		return text.length > 300 ? `${text.slice(0, 300)}…` : text
@@ -242,6 +248,22 @@ export class ApiService {
 	}
 
 	// ─── Endpoints unificados por tipo de formulario (/form/:type/*) ──────────
+
+
+	/** null if it cannot be read: the form is shown and the API still enforces. */
+	async getFormAvailability(): Promise<FormAvailability | null> {
+		try {
+			const response = await fetchWithTimeout(
+				`${this.baseUrl}/form/${this.formType}/availability`,
+				{ cache: 'no-store' },
+				10_000,
+			)
+			if (!response.ok) return null
+			return await parseJsonFromResponse<FormAvailability>(response)
+		} catch {
+			return null
+		}
+	}
 
 	private get formType(): string {
 		return process.env.NEXT_PUBLIC_FORM_TYPE || 'inscripciones'

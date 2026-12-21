@@ -33,7 +33,7 @@ export default function RootLayout({
 			>
 				<main className='min-h-screen bg-secondary flex flex-col'>
 					<Header />
-					<div className='flex-grow'><FormAvailabilityGate closedTitle='Inscripciones cerradas'>{children}</FormAvailabilityGate></div>
+					<div className='flex-grow'><FormAvailabilityGate>{children}</FormAvailabilityGate></div>
 					<Toaster
 						richColors
 						closeButton

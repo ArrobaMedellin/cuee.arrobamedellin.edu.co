@@ -1,3 +1,4 @@
+import { FormAvailabilityGate } from '@/components/organisms/FormAvailabilityGate'
 import Footer from '@/components/molecules/Footer'
 import Header from '@/components/molecules/Header'
 import { Toaster } from '@/components/ui/sonner'
@@ -32,7 +33,7 @@ export default function RootLayout({
 			>
 				<main className='min-h-screen bg-secondary flex flex-col'>
 					<Header />
-					<div className='flex-grow'>{children}</div>
+					<div className='flex-grow'><FormAvailabilityGate closedTitle='Inscripciones cerradas'>{children}</FormAvailabilityGate></div>
 					<Toaster
 						richColors
 						closeButton
